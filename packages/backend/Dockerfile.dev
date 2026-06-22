@@ -1,0 +1,18 @@
+FROM node:22-alpine
+
+WORKDIR /app
+
+# Копируем корневой package.json и package.json воркспейсов
+COPY package*.json ./
+COPY packages/backend/package*.json ./packages/backend/
+
+# Устанавливаем зависимости из корня
+RUN npm install
+
+# Копируем исходный код всего проекта (симлинки воркспейсов настроятся сами)
+COPY . .
+
+EXPOSE 3005
+
+# Запускаем бэкенд в режиме воркера
+CMD ["npm", "run", "dev:backend"]

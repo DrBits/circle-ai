@@ -1,0 +1,68 @@
+services:
+  # 1. База данных PostgreSQL
+  circle-db:
+    image: postgres:16-alpine
+    container_name: circle-db-container
+    environment:
+      POSTGRES_USER: circle_admin
+      POSTGRES_PASSWORD: circle_secure_password
+      POSTGRES_DB: circle_ai_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - circle_pg_data:/var/lib/postgresql/data
+    networks:
+      - circle-network
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U circle_admin -d circle_ai_db']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Бэкенд на Hono
+  circle-backend:
+    build:
+      context: .
+      dockerfile: ./packages/backend/Dockerfile.dev
+    container_name: circle-backend-container
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/packages/backend/node_modules
+    ports:
+      - '3005:3005'
+    environment:
+      - PORT=3005
+      - DATABASE_URL=postgresql://circle_admin:circle_secure_password@circle-db:5432/circle_ai_db
+    depends_on:
+      circle-db:
+        condition: service_healthy
+    networks:
+      - circle-network
+
+  # 3. Фронтенд
+  circle-frontend:
+    build:
+      context: .
+      dockerfile: './packages/frontend/Dockerfile.dev'
+    container_name: circle-frontend-container
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/packages/frontend/node_modules
+    ports:
+      - '3001:3001'
+    environment:
+      - VITE_API_URL=http://localhost:3005
+    depends_on:
+      - circle-backend
+    networks:
+      - circle-network
+
+volumes:
+  circle_pg_data:
+
+networks:
+  circle-network:
+    driver: bridge

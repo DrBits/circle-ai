@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    /* Базовые настройки среды исполнения */
+    "target": "ES2022",                          /* Современный стандарт ECMAScript, поддерживаемый Node.js 20+ */
+    "lib": ["ES2022"],                           /* Библиотеки типов, доступные в Node.js (без типов DOM браузера) */
+    "module": "NodeNext",                        /* Идеально для работы с нативными ES-модулями в Node.js */
+    "moduleResolution": "NodeNext",              /* Стратегия поиска модулей, соответствующая NodeNext */
+
+    /* Строгие проверки типов (Рекомендуется для надежного TS) */
+    "strict": true,                              /* Включает все строгие проверки типов разом */
+    "noImplicitAny": true,                       /* Запрещает неявный тип 'any' */
+    "strictNullChecks": true,                    /* Запрещает использовать null/undefined там, где они не ожидаются */
+    "strictFunctionTypes": true,                 /* Строгая проверка типов для функций */
+    "noUnusedLocals": true,                      /* Подсвечивает неиспользуемые локальные переменные */
+    "noUnusedParameters": true,                  /* Подсвечивает неиспользуемые параметры функций */
+    "noImplicitReturns": true,                   /* Ошибка, если функция возвращает значение не во всех ветках логики */
+    "noFallthroughCasesInSwitch": true,           /* Запрещает "проваливание" в операторе switch без break */
+
+    /* Линковка и сборка */
+    "skipLibCheck": true,                        /* Пропускать проверку типов в сторонних декларациях (ускоряет сборку) */
+    "isolatedModules": true,                     /* Обеспечивает безопасную транспиляцию сторонними сборщиками (esbuild/tsx) */
+    "esModuleInterop": true,                     /* Обеспечивает совместимость между CommonJS и ES-модулями */
+    "experimentalDecorators": false,             /* Для Hono декораторы не нужны (в отличие от NestJS) */
+    "emitDecoratorMetadata": false,
+
+    /* Куда собирать продакшн-код */
+    "outDir": "./dist",
+  },
+  "include": ["src/**/*", "drizzle.config.ts"],  /* Включаем исходный код и конфиг базы данных */
+  "exclude": ["node_modules", "dist", "src/db/migrations"]
+}
